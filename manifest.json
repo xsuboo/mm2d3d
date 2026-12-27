@@ -1,0 +1,10 @@
+{
+  "name": "2D 3D ထွက်ဂဏန်း",
+  "short_name": "2D 3D",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f4c45",
+  "theme_color": "#0f4c45",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
+}
