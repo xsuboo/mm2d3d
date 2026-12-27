@@ -1,0 +1,29 @@
+name: Update 2D
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '40 4 * * 1-5'
+    - cron: '41 5 * * 1-5'
+    - cron: '40 8 * * 1-5'
+    - cron: '10 10 * * 1-5'
+    - cron: '20 12 * * 1-5'
+permissions:
+  contents: write
+concurrency: update-2d
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and merge
+        run: |
+          curl -fsS --retry 3 --max-time 30 https://api.thaistock2d.com/2d_result -o /tmp/new.json
+          jq -e 'type == "array" and length > 0 and all(.[]; .date and (.child | type == "array"))' /tmp/new.json
+          jq -s '(.[0] + .[1]) | group_by(.date) | map(.[-1]) | reverse | .[:500]' 2d.json /tmp/new.json > /tmp/out.json
+          mv /tmp/out.json 2d.json
+      - name: Commit
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add 2d.json
+          git diff --cached --quiet || { git commit -m "Update 2D"; git push; }
